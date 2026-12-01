@@ -5,9 +5,16 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(
         name = "transfers",
@@ -26,30 +33,4 @@ public class Transfer extends AuditableEntity {
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
-
-    protected Transfer() {
-    }
-
-    public Transfer(String idempotencyKey, Long fromAccountId, Long toAccountId, BigDecimal amount) {
-        this.idempotencyKey = idempotencyKey;
-        this.fromAccountId = fromAccountId;
-        this.toAccountId = toAccountId;
-        this.amount = amount;
-    }
-
-    public String getIdempotencyKey() {
-        return idempotencyKey;
-    }
-
-    public Long getFromAccountId() {
-        return fromAccountId;
-    }
-
-    public Long getToAccountId() {
-        return toAccountId;
-    }
-
-    public BigDecimal getAmount() {
-        return amount;
-    }
 }

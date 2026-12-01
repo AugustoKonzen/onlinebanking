@@ -6,9 +6,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
+import lombok.Getter;
 
 import java.time.Instant;
 
+@Getter
 @MappedSuperclass
 public abstract class AuditableEntity {
 
@@ -18,14 +20,6 @@ public abstract class AuditableEntity {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
-
-    public Long getId() {
-        return id;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 
     @PrePersist
     void stampCreatedAt() {

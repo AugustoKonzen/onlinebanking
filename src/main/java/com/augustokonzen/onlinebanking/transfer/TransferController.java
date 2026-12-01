@@ -1,5 +1,6 @@
 package com.augustokonzen.onlinebanking.transfer;
 
+import com.augustokonzen.onlinebanking.auth.CustomerAccess;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -23,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class TransferController {
 
     private final TransferService transferService;
+    private final CustomerAccess customerAccess;
 
-    public TransferController(TransferService transferService) {
+    public TransferController(TransferService transferService, CustomerAccess customerAccess) {
         this.transferService = transferService;
+        this.customerAccess = customerAccess;
     }
 
     @Operation(summary = "Transfere valor entre duas contas")
@@ -36,6 +39,7 @@ public class TransferController {
             @Size(max = 80, message = "A chave de idempotência deve ter no máximo 80 caracteres.")
             String idempotencyKey,
             @Valid @RequestBody TransferRequest request) {
+        customerAccess.requireDebit(request.fromAccountId());
         TransferResult result = transferService.transfer(new TransferCommand(
                 idempotencyKey,
                 request.fromAccountId(),
@@ -50,6 +54,8 @@ public class TransferController {
     @Operation(summary = "Consulta uma transferência")
     @GetMapping("/{id}")
     public TransferResponse get(@PathVariable Long id) {
-        return transferService.getById(id);
+        TransferResponse transfer = transferService.getById(id);
+        customerAccess.requireParticipant(transfer.fromAccountId(), transfer.toAccountId());
+        return transfer;
     }
 }

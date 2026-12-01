@@ -32,6 +32,11 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.CONFLICT, "Conflito de idempotência", exception.getMessage());
     }
 
+    @ExceptionHandler(UsernameAlreadyExistsException.class)
+    ProblemDetail usernameAlreadyExists(UsernameAlreadyExistsException exception) {
+        return problem(HttpStatus.CONFLICT, "Usuário já cadastrado", exception.getMessage());
+    }
+
     @ExceptionHandler({
             InvalidRequestException.class,
             SameAccountTransferException.class
